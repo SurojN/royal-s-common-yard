@@ -1,36 +1,81 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Royal's Common Yard
 
-## Getting Started
+A Next.js App Router application for a public venue website, a protected backoffice, and manually managed appointment availability. Visitors contact the business outside the site; only authorized staff change slot statuses.
 
-First, run the development server:
+## Architecture
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- `app/`: Server-rendered public routes, backoffice routes, and Auth.js handlers.
+- `lib/`: Prisma client, cached branding reads, and server-side authorization.
+- `prisma/`: PostgreSQL schema, initial migration, and idempotent seed script.
+- `types/`: Auth.js session role declarations.
+
+PostgreSQL is the source of truth for users, posts, slots, status history, and website settings. Branding is one settings row with independently configurable business, footer, browser-title, and SEO names. Default-matching labels follow a business rename; deliberate overrides are preserved. Server Actions validate input and authorization, persist changes, then invalidate tagged settings and public routes.
+
+## Vercel Deployment
+
+1. Link the repository to the Vercel project `royal-s-common-yard` in the `surojns-projects` team.
+2. In Vercel Storage, add the Neon Postgres integration and connect it to this project.
+3. Configure these project environment variables for Production and Preview:
+   - `DATABASE_URL`: pooled Prisma connection string from the Postgres integration (commonly `POSTGRES_PRISMA_URL`).
+   - `DATABASE_URL_UNPOOLED`: direct/non-pooling connection string (commonly `POSTGRES_URL_NON_POOLING`) for migrations.
+   - `AUTH_SECRET`: a unique random secret for deployed sessions. Do not use the example value `dummyhead` in production.
+   - `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `BACKOFFICE_NAME`, `BACKOFFICE_EMAIL`, `BACKOFFICE_PASSWORD`.
+   - `NEXT_PUBLIC_SITE_URL`: optional canonical URL for the production domain. If omitted, metadata uses Vercel's `VERCEL_URL`.
+4. Redeploy. Vercel runs `vercel-build`, which generates Prisma Client, applies migrations, creates missing seed accounts, and builds Next.js.
+
+The seed creates these accounts if they do not already exist:
+
+- Admin: `admin@admin.com` / `admin@admin.com`
+- Backoffice: `backoffice@admin.com` / `admin`
+
+These are temporary development credentials. Replace them with strong unique passwords in Vercel before exposing the deployment publicly. The seed does not overwrite existing user passwords on subsequent deployments. If Vercel has already built before the database integration and environment variables were configured, trigger a new deployment after adding them.
+
+## Local Setup
+
+Requirements: Node.js 20+, pnpm 10+, and PostgreSQL 14+, or use Vercel CLI to pull the project's environment variables.
+
+1. Copy `.env.example` to `.env`, then set the pooled and direct database URLs and account variables.
+2. Install packages with `pnpm install`.
+3. Generate the client, apply migrations, and seed:
+
+   ```sh
+   pnpm db:generate
+   pnpm exec prisma migrate deploy
+   pnpm db:seed
+   ```
+
+4. Start Next.js with `pnpm dev` and open `http://localhost:3000`.
+
+The `.env.example` credentials are for local testing only. Keep `.env` out of source control.
+
+## Environment
+
+- `DATABASE_URL`: PostgreSQL connection string.
+- `DATABASE_URL_UNPOOLED`: direct PostgreSQL connection string for Prisma migrations.
+- `AUTH_SECRET`: random secret used to sign Auth.js sessions (`dummyhead` is only a local placeholder).
+- `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`: initial administrator identity used by the seed.
+- `BACKOFFICE_NAME`, `BACKOFFICE_EMAIL`, `BACKOFFICE_PASSWORD`: initial backoffice identity used by the seed.
+- `NEXT_PUBLIC_SITE_URL`: canonical site origin used in generated metadata; defaults to `http://localhost:3000`.
+
+## Routes
+
+Public: `/`, `/posts`, `/posts/[slug]`, `/availability`, `/contact`.
+
+Backoffice: `/backoffice/login`, `/backoffice/dashboard`, `/backoffice/time-slots`, `/backoffice/settings/branding`.
+
+The public availability view exposes only date, time, and status. It has no customer booking or payment flow. Internal booking notes and account details are not part of public queries.
+
+## Branding
+
+Sign in as an Admin and open `/backoffice/settings/branding`. The public header, footer, page-title template, Open Graph site name, and favicon metadata read from the database-backed settings. Saving branding expires the tagged cache and revalidates the public and backoffice layouts. Set new logo/favicon values to same-origin paths or absolute HTTPS URLs.
+
+## Development Checks
+
+```sh
+pnpm exec prisma validate
+pnpm exec tsc --noEmit
+pnpm lint
+pnpm build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+For schema changes, update `prisma/schema.prisma`, generate a migration with Prisma, check it in, and apply it with `prisma migrate deploy` during deployment. Keep database and Auth.js secrets in Vercel's Environment Variables, not in Git.
