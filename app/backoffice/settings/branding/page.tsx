@@ -1,10 +1,13 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import { UserRole } from "@prisma/client";
 import { requireRole } from "@/lib/permissions";
 import { getBrandingSettings } from "@/lib/branding";
 import { BrandingForm } from "./branding-form";
+import { BackofficeLogout } from "@/components/backoffice-logout";
 
 export default async function BrandingSettingsPage() {
+  await connection();
   await requireRole(UserRole.ADMIN);
   const settings = await getBrandingSettings();
 
@@ -17,6 +20,7 @@ export default async function BrandingSettingsPage() {
         <Link className="admin-exit" href="/">
           View website <span aria-hidden="true">↗</span>
         </Link>
+        <BackofficeLogout />
       </header>
       <div className="admin-content">
         <nav className="admin-breadcrumb" aria-label="Breadcrumb">

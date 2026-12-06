@@ -1,10 +1,13 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import { PostStatus, SlotStatus } from "@prisma/client";
 import { requireStaff } from "@/lib/permissions";
 import { getBrandingSettings } from "@/lib/branding";
 import { prisma } from "@/lib/db";
+import { BackofficeLogout } from "@/components/backoffice-logout";
 
 export default async function DashboardPage() {
+  await connection();
   const user = await requireStaff();
   const [
     brand,
@@ -53,6 +56,7 @@ export default async function DashboardPage() {
           {user.name || user.email}
           <span>{user.role}</span>
         </div>
+        <BackofficeLogout />
       </header>
       <div className="admin-layout">
         <aside className="admin-sidebar">
@@ -126,7 +130,13 @@ export default async function DashboardPage() {
   );
 }
 
-function Stat({ label, value }: { label: string; value: number }) {
+function Stat({
+  label,
+  value,
+}: {
+  readonly label: string;
+  readonly value: number;
+}) {
   return (
     <div className="stat-item">
       <span>{label}</span>

@@ -4,7 +4,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { PostStatus } from "@prisma/client";
-import sanitizeHtml from "sanitize-html";
+import { PostBody } from "@/components/post-body";
 import { prisma } from "@/lib/db";
 import { getBrandingSettings } from "@/lib/branding";
 import { getCurrentYear } from "@/lib/date";
@@ -23,10 +23,10 @@ export async function generateMetadata({
       status: PostStatus.PUBLISHED,
       publishedAt: { lte: new Date() },
     },
-    select: { title: true, excerpt: true },
+    select: { title: true, excerpt: true, seoTitle: true, seoDescription: true, featuredImage: true },
   });
   return post
-    ? { title: post.title, description: post.excerpt || undefined }
+    ? { title: post.seoTitle || post.title, description: post.seoDescription || post.excerpt || undefined, openGraph: { title: post.seoTitle || post.title, description: post.seoDescription || post.excerpt || undefined, type: "article", images: post.featuredImage ? [post.featuredImage] : undefined }, twitter: { card: post.featuredImage ? "summary_large_image" : "summary", title: post.seoTitle || post.title, description: post.seoDescription || post.excerpt || undefined, images: post.featuredImage ? [post.featuredImage] : undefined } }
     : {};
 }
 
@@ -63,18 +63,13 @@ export default async function PostPage({ params }: PostPageProps) {
           <Image
             className="article-image"
             src={post.featuredImage}
-            alt=""
+            alt={post.title}
             width={1600}
             height={1000}
             unoptimized
           />
         )}
-        <div
-          className="article-content"
-          dangerouslySetInnerHTML={{
-            __html: sanitizePostContent(post.content),
-          }}
-        />
+        <PostBody content={post.content} />
       </article>
       <footer className="site-footer">
         <Link className="footer-wordmark" href="/">
@@ -87,36 +82,4 @@ export default async function PostPage({ params }: PostPageProps) {
       </footer>
     </main>
   );
-}
-
-function sanitizePostContent(content: string) {
-  return sanitizeHtml(content, {
-    allowedTags: [
-      "p",
-      "br",
-      "h2",
-      "h3",
-      "h4",
-      "strong",
-      "em",
-      "ul",
-      "ol",
-      "li",
-      "blockquote",
-      "a",
-      "img",
-    ],
-    allowedAttributes: {
-      a: ["href", "target", "rel"],
-      img: ["src", "alt", "width", "height"],
-    },
-    allowedSchemes: ["http", "https", "mailto"],
-    transformTags: {
-      a: sanitizeHtml.simpleTransform(
-        "a",
-        { rel: "noopener noreferrer" },
-        true,
-      ),
-    },
-  });
 }

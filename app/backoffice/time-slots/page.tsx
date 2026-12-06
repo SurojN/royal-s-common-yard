@@ -1,11 +1,14 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import { SlotStatus, UserRole } from "@prisma/client";
 import { requireStaff } from "@/lib/permissions";
 import { getBrandingSettings } from "@/lib/branding";
 import { prisma } from "@/lib/db";
+import { BackofficeLogout } from "@/components/backoffice-logout";
 import { createSlotAction, updateSlotStatusAction } from "./actions";
 
 export default async function TimeSlotsPage() {
+  await connection();
   const user = await requireStaff();
   const [brand, slots] = await Promise.all([
     getBrandingSettings(),
@@ -25,6 +28,7 @@ export default async function TimeSlotsPage() {
         <Link className="admin-exit" href="/backoffice/dashboard">
           Dashboard
         </Link>
+        <BackofficeLogout />
       </header>
       <div className="admin-content">
         <nav className="admin-breadcrumb">

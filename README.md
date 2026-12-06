@@ -21,6 +21,8 @@ PostgreSQL is the source of truth for users, posts, slots, status history, and w
    - `AUTH_SECRET`: a unique random secret for deployed sessions. Do not use the example value `dummyhead` in production.
    - `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `BACKOFFICE_NAME`, `BACKOFFICE_EMAIL`, `BACKOFFICE_PASSWORD`.
    - `NEXT_PUBLIC_SITE_URL`: optional canonical URL for the production domain. If omitted, metadata uses Vercel's `VERCEL_URL`.
+   - `CRON_SECRET`: a unique random value for the scheduled post publisher.
+   - Connect a Vercel Blob store to enable featured image file uploads; its token is provided automatically.
 4. Redeploy. Vercel runs `vercel-build`, which generates Prisma Client, applies migrations, creates missing seed accounts, and builds Next.js.
 
 The seed creates these accounts if they do not already exist:
@@ -56,12 +58,14 @@ The `.env.example` credentials are for local testing only. Keep `.env` out of so
 - `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`: initial administrator identity used by the seed.
 - `BACKOFFICE_NAME`, `BACKOFFICE_EMAIL`, `BACKOFFICE_PASSWORD`: initial backoffice identity used by the seed.
 - `NEXT_PUBLIC_SITE_URL`: canonical site origin used in generated metadata; defaults to `http://localhost:3000`.
+- `CRON_SECRET`: secret used to authenticate scheduled-post publication requests.
+- `BLOB_READ_WRITE_TOKEN`: optional Vercel Blob token for featured image uploads; provision through the Vercel Blob integration.
 
 ## Routes
 
 Public: `/`, `/posts`, `/posts/[slug]`, `/availability`, `/contact`.
 
-Backoffice: `/backoffice/login`, `/backoffice/dashboard`, `/backoffice/time-slots`, `/backoffice/settings/branding`.
+Backoffice: `/backoffice/login`, `/backoffice/dashboard`, `/backoffice/posts`, `/backoffice/time-slots`, `/backoffice/settings/branding`.
 
 The public availability view exposes only date, time, and status. It has no customer booking or payment flow. Internal booking notes and account details are not part of public queries.
 
@@ -79,3 +83,11 @@ pnpm build
 ```
 
 For schema changes, update `prisma/schema.prisma`, generate a migration with Prisma, check it in, and apply it with `prisma migrate deploy` during deployment. Keep database and Auth.js secrets in Vercel's Environment Variables, not in Git.
+
+## Posts and media
+
+Staff can create, edit, preview, schedule, archive, and delete posts at `/backoffice/posts`. Public journal pages show only posts whose status is `PUBLISHED` and whose publication date has arrived. Scheduled publication is handled by the Vercel cron route in `vercel.json`; set `CRON_SECRET` as a Vercel environment variable so the route only accepts authenticated cron requests. Apply the posts migration with `pnpm exec prisma migrate deploy` before deploying the updated application.
+
+Featured images can be pasted as public HTTPS URLs or uploaded to Vercel Blob. Connect a Blob store to the Vercel project to provide `BLOB_READ_WRITE_TOKEN`; without it, URL-based images still work and the upload UI reports that storage needs configuration. Uploads accept JPEG, PNG, WebP, and GIF files up to 4 MB.
+
+Posts also support categories (which staff can create while editing), comma-separated tags, excerpts, and SEO title/description. Unpublished posts are available only through the staff-authenticated preview route.

@@ -16,6 +16,8 @@ enum UserRole {
 enum PostStatus {
   DRAFT
   PUBLISHED
+  SCHEDULED
+  ARCHIVED
 }
 
 enum SlotStatus {
@@ -25,46 +27,50 @@ enum SlotStatus {
 }
 
 model User {
-  id              String            @id @default(cuid())
-  name            String
-  email           String            @unique
-  passwordHash    String
-  role            UserRole          @default(BACKOFFICE)
-  isActive        Boolean           @default(true)
-  posts           Post[]
-  createdSlots    TimeSlot[]         @relation("SlotCreatedBy")
-  updatedSlots    TimeSlot[]         @relation("SlotUpdatedBy")
-  slotHistory     SlotStatusHistory[]
-  createdAt       DateTime          @default(now())
-  updatedAt       DateTime          @updatedAt
+  id           String              @id @default(cuid())
+  name         String
+  email        String              @unique
+  passwordHash String
+  role         UserRole            @default(BACKOFFICE)
+  isActive     Boolean             @default(true)
+  posts        Post[]
+  createdSlots TimeSlot[]          @relation("SlotCreatedBy")
+  updatedSlots TimeSlot[]          @relation("SlotUpdatedBy")
+  slotHistory  SlotStatusHistory[]
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
 
   @@index([role, isActive])
 }
 
 model AuthRateLimit {
-  identifier     String   @id
-  failures       Int      @default(0)
+  identifier      String   @id
+  failures        Int      @default(0)
   windowStartedAt DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  updatedAt       DateTime @updatedAt
 }
 
 model Post {
-  id             String      @id @default(cuid())
+  id             String     @id @default(cuid())
   title          String
-  slug           String      @unique
-  content        String      @db.Text
-  excerpt        String?     @db.Text
-  featuredImage String?
-  status         PostStatus  @default(DRAFT)
+  slug           String     @unique
+  content        String     @db.Text
+  excerpt        String?    @db.Text
+  featuredImage  String?
+  seoTitle       String?
+  seoDescription String?    @db.Text
+  scheduledAt    DateTime?
+  status         PostStatus @default(DRAFT)
   publishedAt    DateTime?
   authorId       String
-  author         User        @relation(fields: [authorId], references: [id], onDelete: Restrict)
+  author         User       @relation(fields: [authorId], references: [id], onDelete: Restrict)
   categories     Category[]
   tags           Tag[]
-  createdAt      DateTime    @default(now())
-  updatedAt      DateTime    @updatedAt
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
 
   @@index([status, publishedAt])
+  @@index([status, scheduledAt])
   @@index([authorId])
 }
 
@@ -87,57 +93,57 @@ model Tag {
 }
 
 model TimeSlot {
-  id          String             @id @default(cuid())
-  date        DateTime           @db.Date
-  startTime   String             @db.VarChar(5)
-  endTime     String             @db.VarChar(5)
-  status      SlotStatus         @default(AVAILABLE)
-  internalNote String?           @db.Text
-  createdById String
-  updatedById String?
-  createdBy   User               @relation("SlotCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
-  updatedBy   User?              @relation("SlotUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
-  history     SlotStatusHistory[]
-  createdAt   DateTime           @default(now())
-  updatedAt   DateTime           @updatedAt
+  id           String              @id @default(cuid())
+  date         DateTime            @db.Date
+  startTime    String              @db.VarChar(5)
+  endTime      String              @db.VarChar(5)
+  status       SlotStatus          @default(AVAILABLE)
+  internalNote String?             @db.Text
+  createdById  String
+  updatedById  String?
+  createdBy    User                @relation("SlotCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  updatedBy    User?               @relation("SlotUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+  history      SlotStatusHistory[]
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
 
   @@unique([date, startTime])
   @@index([date, status])
 }
 
 model SlotStatusHistory {
-  id            String     @id @default(cuid())
-  timeSlotId    String
+  id             String      @id @default(cuid())
+  timeSlotId     String
   previousStatus SlotStatus?
-  newStatus     SlotStatus
-  changedById   String
-  note          String?    @db.Text
-  timeSlot      TimeSlot   @relation(fields: [timeSlotId], references: [id], onDelete: Cascade)
-  changedBy     User       @relation(fields: [changedById], references: [id], onDelete: Restrict)
-  createdAt     DateTime   @default(now())
+  newStatus      SlotStatus
+  changedById    String
+  note           String?     @db.Text
+  timeSlot       TimeSlot    @relation(fields: [timeSlotId], references: [id], onDelete: Cascade)
+  changedBy      User        @relation(fields: [changedById], references: [id], onDelete: Restrict)
+  createdAt      DateTime    @default(now())
 
   @@index([timeSlotId, createdAt])
   @@index([changedById])
 }
 
 model WebsiteSettings {
-  id                String   @id @default("main")
-  businessName      String   @default("Royal's Common Yard")
-  logo              String?
-  favicon           String?
-  tagline           String   @default("")
-  heroTitle         String   @default("A little more room for what matters")
-  heroDescription   String   @default("") @db.Text
-  heroImage         String?
-  aboutContent      String   @default("") @db.Text
-  footerBusinessName String  @default("Royal's Common Yard")
-  browserPageTitle  String   @default("Royal's Common Yard")
-  seoSiteName       String   @default("Royal's Common Yard")
-  contactPhone      String?
-  whatsappNumber    String?
-  instagramUrl      String?
-  facebookUrl       String?
-  otherSocialLinks  Json     @default("[]")
-  timezone          String   @default("Asia/Kathmandu")
-  updatedAt         DateTime @updatedAt
+  id                 String   @id @default("main")
+  businessName       String   @default("Royal's Common Yard")
+  logo               String?
+  favicon            String?
+  tagline            String   @default("")
+  heroTitle          String   @default("A little more room for what matters")
+  heroDescription    String   @default("") @db.Text
+  heroImage          String?
+  aboutContent       String   @default("") @db.Text
+  footerBusinessName String   @default("Royal's Common Yard")
+  browserPageTitle   String   @default("Royal's Common Yard")
+  seoSiteName        String   @default("Royal's Common Yard")
+  contactPhone       String?
+  whatsappNumber     String?
+  instagramUrl       String?
+  facebookUrl        String?
+  otherSocialLinks   Json     @default("[]")
+  timezone           String   @default("Asia/Kathmandu")
+  updatedAt          DateTime @updatedAt
 }

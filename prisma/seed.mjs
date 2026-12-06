@@ -19,14 +19,6 @@ const accounts = [
 ];
 
 try {
-    for (const account of accounts) {
-        if (!account.email || !account.password) {
-            throw new Error(
-                "Set ADMIN_EMAIL, ADMIN_PASSWORD, BACKOFFICE_EMAIL, and BACKOFFICE_PASSWORD before seeding."
-            );
-        }
-    }
-
     await prisma.websiteSettings.upsert({
         where: {id: "main"},
         create: {
@@ -46,7 +38,9 @@ try {
         update: {},
     });
 
-    for (const account of accounts) {
+    const configuredAccounts = accounts.filter((account) => account.email && account.password);
+
+    for (const account of configuredAccounts) {
         const passwordHash = await hash(account.password, 12);
         await prisma.user.upsert({
             where: {email: account.email},
@@ -59,7 +53,11 @@ try {
             update: {},
         });
     }
-    console.info("Branding defaults and initial Admin/Backoffice accounts are ready.");
+    console.info(
+        configuredAccounts.length === accounts.length
+            ? "Branding defaults and initial Admin/Backoffice accounts are ready."
+            : "Branding defaults are ready; account seeding skipped because credentials are not configured."
+    );
 } finally {
     await prisma.$disconnect();
 }
