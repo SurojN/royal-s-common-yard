@@ -2,11 +2,11 @@ import Link from "next/link";
 import Image from "next/image";
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { PostStatus } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { getBrandingSettings } from "@/lib/branding";
 import { getCurrentYear } from "@/lib/date";
 import { SiteHeader } from "@/components/site-header";
+import { publicPostWhere } from "@/lib/posts";
 
 export const metadata = { title: "Journal" };
 
@@ -25,17 +25,15 @@ async function PostsContent() {
     getCurrentYear(),
     prisma.post
       .findMany({
-        where: {
-          status: PostStatus.PUBLISHED,
-          publishedAt: { lte: new Date() },
-        },
-        orderBy: { publishedAt: "desc" },
+        where: publicPostWhere(),
+        orderBy: [{ publishedAt: { sort: "desc", nulls: "last" } }, { scheduledAt: { sort: "desc", nulls: "last" } }],
         select: {
           title: true,
           slug: true,
           excerpt: true,
           featuredImage: true,
           publishedAt: true,
+          scheduledAt: true,
         },
       })
       .catch(() => []),
@@ -62,7 +60,7 @@ async function PostsContent() {
               />
             )}
             <p className="post-date">
-              {post.publishedAt?.toLocaleDateString("en", {
+              {(post.publishedAt || post.scheduledAt)?.toLocaleDateString("en", {
                 dateStyle: "long",
               })}
             </p>

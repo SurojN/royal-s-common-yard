@@ -86,7 +86,7 @@ For schema changes, update `prisma/schema.prisma`, generate a migration with Pri
 
 ## Posts and media
 
-Staff can create, edit, preview, schedule, archive, and delete posts at `/backoffice/posts`. Public journal pages show only posts whose status is `PUBLISHED` and whose publication date has arrived. Scheduled publication is handled by the Vercel cron route in `vercel.json`; set `CRON_SECRET` as a Vercel environment variable so the route only accepts authenticated cron requests. Apply the posts migration with `pnpm exec prisma migrate deploy` before deploying the updated application.
+Staff can create, edit, preview, schedule, archive, and delete posts at `/backoffice/posts`. Public journal pages show published posts and make scheduled posts public at their exact scheduled time. The daily Vercel cron reconciles due posts to `PUBLISHED`; Hobby cron timing can vary within the configured hour, so public visibility does not depend on the cron firing promptly. The cron is scheduled for the 18:00 UTC hour (around midnight in Asia/Kathmandu). Set `CRON_SECRET` as a Vercel environment variable so the route only accepts authenticated cron requests. Apply the posts migration with `pnpm exec prisma migrate deploy` before deploying the updated application.
 
 Featured images can be pasted as public HTTPS URLs or uploaded to Vercel Blob. Connect a Blob store to the Vercel project to provide `BLOB_READ_WRITE_TOKEN`; without it, URL-based images still work and the upload UI reports that storage needs configuration. Uploads accept JPEG, PNG, WebP, and GIF files up to 4 MB.
 

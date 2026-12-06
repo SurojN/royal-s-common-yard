@@ -3,7 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
-import { PostStatus } from "@prisma/client";
+import { publicPostWhere } from "@/lib/posts";
 import { PostBody } from "@/components/post-body";
 import { prisma } from "@/lib/db";
 import { getBrandingSettings } from "@/lib/branding";
@@ -18,11 +18,7 @@ export async function generateMetadata({
   await connection();
   const { slug } = await params;
   const post = await prisma.post.findFirst({
-    where: {
-      slug,
-      status: PostStatus.PUBLISHED,
-      publishedAt: { lte: new Date() },
-    },
+    where: { slug, ...publicPostWhere() },
     select: { title: true, excerpt: true, seoTitle: true, seoDescription: true, featuredImage: true },
   });
   return post
@@ -39,11 +35,7 @@ export default async function PostPage({ params }: PostPageProps) {
   ]);
   const post = await prisma.post
     .findFirst({
-      where: {
-        slug,
-        status: PostStatus.PUBLISHED,
-        publishedAt: { lte: new Date() },
-      },
+      where: { slug, ...publicPostWhere() },
     })
     .catch(() => null);
   if (!post) notFound();
@@ -56,7 +48,7 @@ export default async function PostPage({ params }: PostPageProps) {
           ← All stories
         </Link>
         <p className="post-date">
-          {post.publishedAt?.toLocaleDateString("en", { dateStyle: "long" })}
+          {(post.publishedAt || post.scheduledAt)?.toLocaleDateString("en", { dateStyle: "long" })}
         </p>
         <h1>{post.title}</h1>
         {post.featuredImage && (
