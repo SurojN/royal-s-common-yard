@@ -1,5 +1,5 @@
 import { getBrandingSettings } from "@/lib/branding";
-import { LoginForm } from "./login-form";
+import { LoginForm } from "@/app/backoffice/login/login-form";
 
 export default async function BackofficeLoginPage() {
   const brand = await getBrandingSettings();

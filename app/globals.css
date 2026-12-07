@@ -374,9 +374,26 @@ textarea {
   background: #fff;
   border-bottom: 1px solid #e4e8e3;
 }
+.admin-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.admin-topbar-actions form {
+  margin: 0;
+}
+.admin-topbar-actions button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
 .admin-brand {
   font-size: 14px;
   font-weight: 650;
+}
+.backoffice-content {
+  min-width: 0;
 }
 .admin-exit {
   font-size: 12px;
@@ -1208,7 +1225,7 @@ textarea {
   }
 }
 
-.post-stats{margin:28px 0 22px}.post-filters{display:grid;grid-template-columns:minmax(180px,1fr) 160px 180px 190px auto;gap:10px;margin:20px 0}.post-filters input,.post-filters select,.post-editor select{min-height:42px;padding:8px 11px;border:1px solid #dfe4df;background:#fff;color:var(--ink);font-size:12px}.post-table{background:#fff;border:1px solid #e4e8e3;overflow-x:auto}.post-table-head,.post-table-row{min-width:950px;display:grid;grid-template-columns:2.4fr 1fr .9fr .8fr 1fr 1fr 1.3fr;align-items:center;gap:12px;padding:12px 15px;font-size:11px}.post-table-head{background:#fafbf9;border-bottom:1px solid #e4e8e3;color:#718078;text-transform:uppercase;letter-spacing:.08em;font-size:9px}.post-table-row{min-height:75px;border-bottom:1px solid #edf0ec}.post-title-cell{display:flex;align-items:center;gap:11px;min-width:0}.post-title-cell img,.post-thumb-placeholder{width:48px;height:42px;object-fit:cover;background:#edf1ec}.post-thumb-placeholder{display:grid;place-items:center;color:var(--green);font:italic 13px var(--font-display)}.post-title-cell div{display:flex;flex-direction:column;gap:5px;min-width:0}.post-title-cell strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.post-title-cell small{color:#849087}.post-status{width:max-content;padding:5px 8px;background:#edf1ec;text-transform:capitalize;font-size:9px}.status-published{color:#285a3e;background:#e7f2e9}.status-scheduled{color:#795f23;background:#f8f0dc}.status-archived{color:#58635c;background:#eceeed}.post-actions{display:flex;gap:10px;align-items:center}.post-actions a,.post-actions button,.post-pagination a{padding:0;border:0;background:none;color:var(--green);font-size:10px;cursor:pointer}.post-actions button{color:#9c4435}.post-empty{padding:26px}.post-pagination{display:flex;justify-content:space-between;padding:15px 0;color:#718078;font-size:11px}.post-pagination div{display:flex;gap:18px}.post-editor{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:25px;margin-top:28px}.post-editor-main{display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:18px}.post-editor-main .form-field-wide{grid-column:1/-1}.post-editor textarea{width:100%;min-height:unset}.post-editor-main textarea[name=content]{font-family:ui-monospace,monospace;font-size:12px}.editor-tools{font-weight:400;color:#89938c}.post-publish-panel{display:flex;flex-direction:column;gap:16px;align-self:start;padding:18px;background:#fafbf9;border:1px solid #e4e8e3}.post-publish-panel .button{width:100%}.post-publish-panel .underlined-link{align-self:center}@media(max-width:760px){.post-filters{grid-template-columns:1fr 1fr}.post-filters input{grid-column:1/-1}.post-editor{grid-template-columns:1fr;padding:18px}.post-editor-main{grid-template-columns:1fr}.post-editor-main .form-field-wide{grid-column:auto}.post-pagination{gap:12px;align-items:flex-start;flex-direction:column}}
+.post-stats{margin:28px 0 22px}.post-filters{display:grid;grid-template-columns:minmax(180px,1fr) 160px 180px 190px auto;gap:10px;margin:20px 0}.post-filters input,.post-filters select,.post-editor select{min-height:42px;padding:8px 11px;border:1px solid #dfe4df;background:#fff;color:var(--ink);font-size:12px}.post-table{background:#fff;border:1px solid #e4e8e3;overflow-x:auto}.post-table-head,.post-table-row{min-width:950px;display:grid;grid-template-columns:2.4fr 1fr .9fr .8fr 1fr 1fr 1.3fr;align-items:center;gap:12px;padding:12px 15px;font-size:11px}.post-table-head{background:#fafbf9;border-bottom:1px solid #e4e8e3;color:#718078;text-transform:uppercase;letter-spacing:.08em;font-size:9px}.post-table-row{min-height:75px;border-bottom:1px solid #edf0ec}.posts-loading-row>span{grid-column:1/-1;color:var(--color-muted)}.post-title-cell{display:flex;align-items:center;gap:11px;min-width:0}.post-title-cell img,.post-thumb-placeholder{width:48px;height:42px;object-fit:cover;background:#edf1ec}.post-thumb-placeholder{display:grid;place-items:center;color:var(--green);font:italic 13px var(--font-display)}.post-title-cell div{display:flex;flex-direction:column;gap:5px;min-width:0}.post-title-cell strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.post-title-cell small{color:#849087}.post-status{width:max-content;padding:5px 8px;background:#edf1ec;text-transform:capitalize;font-size:9px}.status-published{color:#285a3e;background:#e7f2e9}.status-scheduled{color:#795f23;background:#f8f0dc}.status-archived{color:#58635c;background:#eceeed}.post-actions{display:flex;gap:10px;align-items:center}.post-actions a,.post-actions button,.post-pagination a{padding:0;border:0;background:none;color:var(--green);font-size:10px;cursor:pointer}.post-actions button{color:#9c4435}.post-empty{padding:26px}.post-pagination{display:flex;justify-content:space-between;padding:15px 0;color:#718078;font-size:11px}.post-pagination div{display:flex;gap:18px}.post-editor{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:25px;margin-top:28px}.post-editor-main{display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:18px}.post-editor-main .form-field-wide{grid-column:1/-1}.post-editor textarea{width:100%;min-height:unset}.post-editor-main textarea[name=content]{font-family:ui-monospace,monospace;font-size:12px}.editor-tools{font-weight:400;color:#89938c}.post-publish-panel{display:flex;flex-direction:column;gap:16px;align-self:start;padding:18px;background:#fafbf9;border:1px solid #e4e8e3}.post-publish-panel .button{width:100%}.post-publish-panel .underlined-link{align-self:center}@media(max-width:760px){.post-filters{grid-template-columns:1fr 1fr}.post-filters input{grid-column:1/-1}.post-editor{grid-template-columns:1fr;padding:18px}.post-editor-main{grid-template-columns:1fr}.post-editor-main .form-field-wide{grid-column:auto}.post-pagination{gap:12px;align-items:flex-start;flex-direction:column}}
 
 .site-header {
   position: relative;
