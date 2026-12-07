@@ -906,6 +906,37 @@ textarea {
 .slot-table-row {
   border-bottom: 1px solid #edf0ec;
 }
+.slot-loading-shell {
+  margin-top: 33px;
+}
+.slot-loading-shell .slot-create-form {
+  margin-top: 0;
+}
+.slot-skeleton {
+  display: block;
+  min-width: 24px;
+  height: 13px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--color-accent) 42%, var(--color-white));
+}
+.slot-loading-form .slot-skeleton {
+  height: 42px;
+}
+.slot-loading-form .slot-skeleton-button {
+  background: color-mix(in srgb, var(--color-primary) 18%, var(--color-white));
+}
+.slot-loading-row .slot-skeleton {
+  width: 70%;
+}
+.slot-loading-row .slot-skeleton:nth-child(2) {
+  width: 55%;
+}
+.slot-loading-row .slot-skeleton:nth-child(3) {
+  width: 45%;
+}
+.slot-loading-shell > .empty-message {
+  margin: 14px 0;
+}
 .slot-status-form {
   display: flex;
   gap: 6px;

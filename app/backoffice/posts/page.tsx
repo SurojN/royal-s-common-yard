@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import { connection } from "next/server";
 import {PostStatus} from "@prisma/client";
 import {requireStaff} from "@/lib/permissions";
 import {prisma} from "@/lib/db";
@@ -7,7 +8,7 @@ import {DeletePostButton} from "./delete-button";
 const statuses=Object.values(PostStatus);
 type Params={q?:string;status?:string;category?:string;sort?:string;page?:string;saved?:string;deleted?:string;error?:string};
 export default async function PostsPage({searchParams}:{searchParams:Promise<Params>}){
- await requireStaff();const p=await searchParams;const page=Math.max(1,Math.floor(Number(p.page)||1));
+ await connection();await requireStaff();const p=await searchParams;const page=Math.max(1,Math.floor(Number(p.page)||1));
  const status=statuses.find(item=>item===p.status);
  const where={...(p.q?{title:{contains:p.q,mode:"insensitive" as const}}:{}),...(status?{status}:{}),...(p.category?{categories:{some:{id:p.category}}}:{})};
  const orderBy=p.sort==="oldest"?{createdAt:"asc" as const}:p.sort==="updated"?{updatedAt:"desc" as const}:{createdAt:"desc" as const};
