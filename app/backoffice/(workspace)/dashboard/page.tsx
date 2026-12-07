@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { PostStatus, SlotStatus } from "@prisma/client";
+import { BookingStatus, PostStatus } from "@prisma/client";
 import { requireStaff } from "@/lib/permissions";
 import { getBrandingSettings } from "@/lib/branding";
 import { prisma } from "@/lib/db";
+import { getBusinessDate, parseScheduleDate } from "@/lib/scheduling";
 
 export default async function DashboardPage() {
   const brand = await getBrandingSettings();
@@ -23,39 +24,34 @@ async function DashboardContent({
 }) {
   await connection();
   const user = await requireStaff();
+  const businessToday = parseScheduleDate(await getBusinessDate());
   const [
     postCount,
     publishedCount,
     draftCount,
-    totalSlots,
-    availableSlots,
-    bookedSlots,
-    unavailableSlots,
+    totalBookings,
+    confirmedBookings,
+    cancelledBookings,
+    openDays,
     upcoming,
   ] = await Promise.all([
-    prisma.post.count().catch(() => 0),
-    prisma.post
-      .count({ where: { status: PostStatus.PUBLISHED } })
-      .catch(() => 0),
-    prisma.post.count({ where: { status: PostStatus.DRAFT } }).catch(() => 0),
-    prisma.timeSlot.count().catch(() => 0),
-    prisma.timeSlot
-      .count({ where: { status: SlotStatus.AVAILABLE } })
-      .catch(() => 0),
-    prisma.timeSlot
-      .count({ where: { status: SlotStatus.BOOKED } })
-      .catch(() => 0),
-    prisma.timeSlot
-      .count({ where: { status: SlotStatus.UNAVAILABLE } })
-      .catch(() => 0),
-    prisma.timeSlot
+    prisma.post.count(),
+    prisma.post.count({ where: { status: PostStatus.PUBLISHED } }),
+    prisma.post.count({ where: { status: PostStatus.DRAFT } }),
+    prisma.booking.count(),
+    prisma.booking.count({ where: { status: BookingStatus.CONFIRMED } }),
+    prisma.booking.count({ where: { status: BookingStatus.CANCELLED } }),
+    prisma.operatingHours.count({ where: { isOpen: true } }),
+    prisma.booking
       .findMany({
-        where: { date: { gte: new Date() } },
+        where: {
+          date: { gte: businessToday },
+          status: BookingStatus.CONFIRMED,
+        },
         orderBy: [{ date: "asc" }, { startTime: "asc" }],
         take: 5,
-        select: { date: true, startTime: true, endTime: true, status: true },
-      })
-      .catch(() => []),
+        select: { date: true, startTime: true, endTime: true },
+      }),
   ]);
 
   return (
@@ -79,39 +75,38 @@ async function DashboardContent({
           <Stat label="Published" value={publishedCount} />
           <Stat label="Drafts" value={draftCount} />
         </div>
-        <h2 className="dashboard-section-title">Availability</h2>
+        <h2 className="dashboard-section-title">Scheduling</h2>
         <div className="stat-grid">
-          <Stat label="Total slots" value={totalSlots} />
-          <Stat label="Available" value={availableSlots} />
-          <Stat label="Booked" value={bookedSlots} />
-          <Stat label="Unavailable" value={unavailableSlots} />
+          <Stat label="Total bookings" value={totalBookings} />
+          <Stat label="Confirmed" value={confirmedBookings} />
+          <Stat label="Cancelled" value={cancelledBookings} />
+          <Stat label="Open weekdays" value={openDays} />
         </div>
         <div className="upcoming-heading">
           <h2 className="dashboard-section-title">Upcoming</h2>
-          <Link className="underlined-link" href="/backoffice/time-slots">
-            Manage slots <span aria-hidden="true">↗</span>
+          <Link className="underlined-link" href="/backoffice/bookings">
+            Manage bookings <span aria-hidden="true">↗</span>
           </Link>
         </div>
         <div className="upcoming-list">
-          {upcoming.map((slot, index) => (
-            <div key={`${slot.date.toISOString()}-${slot.startTime}-${index}`}>
+          {upcoming.map((booking) => (
+            <div key={booking.date.toISOString() + booking.startTime}>
               <span>
-                {slot.date.toLocaleDateString("en", {
+                {booking.date.toLocaleDateString("en", {
                   month: "short",
                   day: "numeric",
                   weekday: "short",
+                  timeZone: "UTC",
                 })}
               </span>
               <span>
-                {slot.startTime} – {slot.endTime}
+                {booking.startTime} – {booking.endTime}
               </span>
-              <span className={`slot-status slot-${slot.status.toLowerCase()}`}>
-                {slot.status.toLowerCase()}
-              </span>
+              <span className="slot-status slot-booked">confirmed</span>
             </div>
           ))}
           {upcoming.length === 0 && (
-            <p className="empty-message">No upcoming time slots.</p>
+            <p className="empty-message">No upcoming bookings.</p>
           )}
         </div>
     </section>
@@ -130,12 +125,12 @@ function DashboardFallback() {
           <LoadingStat label="Published" />
           <LoadingStat label="Drafts" />
         </div>
-        <h2 className="dashboard-section-title">Availability</h2>
+        <h2 className="dashboard-section-title">Scheduling</h2>
         <div className="stat-grid">
-          <LoadingStat label="Total slots" />
-          <LoadingStat label="Available" />
-          <LoadingStat label="Booked" />
-          <LoadingStat label="Unavailable" />
+          <LoadingStat label="Total bookings" />
+          <LoadingStat label="Confirmed" />
+          <LoadingStat label="Cancelled" />
+          <LoadingStat label="Open weekdays" />
         </div>
         <div className="upcoming-heading">
           <h2 className="dashboard-section-title">Upcoming</h2>

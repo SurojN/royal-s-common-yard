@@ -1,15 +1,15 @@
 # Royal's Common Yard
 
-A Next.js App Router application for a public venue website, a protected backoffice, and manually managed appointment availability. Visitors contact the business outside the site; only authorized staff change slot statuses.
+A Next.js App Router application for a public venue website, a protected backoffice, and dynamically calculated appointment availability. Visitors contact the business outside the site; authorized staff configure schedules and manage bookings.
 
 ## Architecture
 
 - `app/`: Server-rendered public routes, backoffice routes, and Auth.js handlers.
-- `lib/`: Prisma client, cached branding reads, and server-side authorization.
+- `lib/`: Prisma client, cached branding reads, server-side authorization, and the shared scheduling calculator.
 - `prisma/`: PostgreSQL schema, initial migration, and idempotent seed script.
 - `types/`: Auth.js session role declarations.
 
-PostgreSQL is the source of truth for users, posts, slots, status history, and website settings. Branding is one settings row with independently configurable business, footer, browser-title, and SEO names, public contact links, brand colors, and heading/body fonts. Theme colors are exposed through shared CSS variables across public and backoffice pages. Default-matching labels follow a business rename; deliberate overrides are preserved. Server Actions validate input and authorization, persist changes, then invalidate tagged settings and public routes.
+PostgreSQL is the source of truth for users, posts, recurring operating hours, schedule exceptions, bookings, manual blocks, booking history, and website settings. Branding is one settings row with independently configurable business, footer, browser-title, and SEO names, public contact links, brand colors, and heading/body fonts. Theme colors are exposed through shared CSS variables across public and backoffice pages. Default-matching labels follow a business rename; deliberate overrides are preserved. Server Actions validate input and authorization, persist changes, then invalidate affected public and backoffice routes.
 
 ## Vercel Deployment
 
@@ -31,6 +31,8 @@ The seed creates these accounts if they do not already exist:
 - Backoffice: `backoffice@admin.com` / `admin`
 
 These are temporary development credentials. Replace them with strong unique passwords in Vercel before exposing the deployment publicly. The seed does not overwrite existing user passwords on subsequent deployments. If Vercel has already built before the database integration and environment variables were configured, trigger a new deployment after adding them.
+
+The seed also creates demo journal posts and December 8–14, 2026 availability in `Asia/Kathmandu`. It creates missing categories and skips existing posts, schedule exceptions, bookings, and blocks instead of overwriting them. Demo bookings have no customer records and are explicitly noted as demo-only; Admins can edit/cancel or delete demo bookings and manage their demo schedule dates in the backoffice.
 
 ## Local Setup
 
@@ -65,9 +67,17 @@ The `.env.example` credentials are for local testing only. Keep `.env` out of so
 
 Public: `/`, `/posts`, `/posts/[slug]`, `/availability`, `/contact`.
 
-Backoffice: `/backoffice/login`, `/backoffice/dashboard`, `/backoffice/posts`, `/backoffice/time-slots`, `/backoffice/settings/branding`.
+Backoffice: `/backoffice/login`, `/backoffice/dashboard`, `/backoffice/posts`, `/backoffice/bookings`, `/backoffice/settings/operating-hours`, `/backoffice/settings/special-dates`, `/backoffice/settings/branding`. The legacy `/backoffice/time-slots` route redirects to bookings.
 
-The public availability view exposes only date, time, and status. It has no customer booking or payment flow. Internal booking notes and account details are not part of public queries.
+The public availability view derives open ranges from recurring hours, date exceptions, breaks, confirmed bookings, buffers, and manual blocks. It exposes only date, time, and status. Visitors cannot book or pay through the site; they must contact the business. Internal booking notes and account details are not part of public queries.
+
+## Scheduling
+
+The weekly operating-hours editor is Admin-only; all seven weekdays are closed until configured. Each weekday supports opening/closing times and multiple breaks. Scheduling rules include the business timezone, default/minimum/maximum booking durations, duration increments, and a buffer between bookings. Date exceptions replace recurring hours for a specific date and can close a date or define custom hours and breaks. Staff add confirmed bookings or manually block a period from `/backoffice/bookings`.
+
+Availability is calculated server-side and is never persisted as generated time slots. Every booking or schedule mutation is validated inside a transaction under a PostgreSQL advisory lock so concurrent backoffice changes cannot overlap. Existing bookings are not moved or deleted when hours change; a schedule edit that conflicts with confirmed bookings is rejected with the affected dates. Cancelling a booking releases its period. The public page shows weekly or monthly date ranges and never reveals internal notes.
+
+The `20261207120000_dynamic_scheduling` migration retains the legacy `TimeSlot` and `SlotStatusHistory` tables. It copies booked rows to confirmed bookings, unavailable rows to manual blocks, and carries legacy date windows and gaps into date exceptions and breaks. Existing records remain available for historical reference; the new public and backoffice availability flows use the dynamic scheduling models.
 
 ## Branding
 
@@ -79,6 +89,7 @@ Sign in as an Admin and open `/backoffice/settings/branding`. The public header,
 pnpm exec prisma validate
 pnpm exec tsc --noEmit
 pnpm lint
+pnpm test
 pnpm build
 ```
 

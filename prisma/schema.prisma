@@ -26,6 +26,11 @@ enum SlotStatus {
   UNAVAILABLE
 }
 
+enum BookingStatus {
+  CONFIRMED
+  CANCELLED
+}
+
 model User {
   id           String              @id @default(cuid())
   name         String
@@ -37,6 +42,13 @@ model User {
   createdSlots TimeSlot[]          @relation("SlotCreatedBy")
   updatedSlots TimeSlot[]          @relation("SlotUpdatedBy")
   slotHistory  SlotStatusHistory[]
+  createdBookings Booking[]        @relation("BookingCreatedBy")
+  updatedBookings Booking[]        @relation("BookingUpdatedBy")
+  bookingHistory BookingStatusHistory[] @relation("BookingHistoryActor")
+  createdBlocks AvailabilityBlock[] @relation("AvailabilityBlockCreatedBy")
+  updatedBlocks AvailabilityBlock[] @relation("AvailabilityBlockUpdatedBy")
+  createdScheduleExceptions ScheduleException[] @relation("ScheduleExceptionCreatedBy")
+  updatedScheduleExceptions ScheduleException[] @relation("ScheduleExceptionUpdatedBy")
   createdAt    DateTime            @default(now())
   updatedAt    DateTime            @updatedAt
 
@@ -124,6 +136,120 @@ model SlotStatusHistory {
 
   @@index([timeSlotId, createdAt])
   @@index([changedById])
+}
+
+model OperatingHours {
+  id          String          @id @default(cuid())
+  dayOfWeek   Int             @unique
+  isOpen      Boolean         @default(false)
+  openingTime String?         @db.VarChar(5)
+  closingTime String?         @db.VarChar(5)
+  breaks      ScheduleBreak[]
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  @@index([isOpen, dayOfWeek])
+}
+
+model ScheduleException {
+  id                String          @id @default(cuid())
+  date              DateTime        @unique @db.Date
+  isClosed          Boolean         @default(false)
+  customOpeningTime String?         @db.VarChar(5)
+  customClosingTime String?         @db.VarChar(5)
+  note              String?         @db.Text
+  createdById       String?
+  updatedById       String?
+  createdBy         User?           @relation("ScheduleExceptionCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  updatedBy         User?           @relation("ScheduleExceptionUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+  breaks            ScheduleBreak[]
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+
+  @@index([createdById])
+  @@index([updatedById])
+}
+
+model ScheduleBreak {
+  id                  String           @id @default(cuid())
+  operatingHoursId    String?
+  scheduleExceptionId String?
+  startTime           String           @db.VarChar(5)
+  endTime             String           @db.VarChar(5)
+  operatingHours      OperatingHours?  @relation(fields: [operatingHoursId], references: [id], onDelete: Cascade)
+  scheduleException   ScheduleException? @relation(fields: [scheduleExceptionId], references: [id], onDelete: Cascade)
+  createdAt           DateTime         @default(now())
+  updatedAt           DateTime         @updatedAt
+
+  @@unique([operatingHoursId, startTime])
+  @@unique([scheduleExceptionId, startTime])
+  @@index([operatingHoursId])
+  @@index([scheduleExceptionId])
+}
+
+model Booking {
+  id           String                 @id @default(cuid())
+  date         DateTime               @db.Date
+  startTime    String                 @db.VarChar(5)
+  endTime      String                 @db.VarChar(5)
+  status       BookingStatus          @default(CONFIRMED)
+  internalNote String?                @db.Text
+  createdById  String
+  updatedById  String?
+  createdBy    User                   @relation("BookingCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  updatedBy    User?                  @relation("BookingUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+  history      BookingStatusHistory[]
+  createdAt    DateTime               @default(now())
+  updatedAt    DateTime               @updatedAt
+
+  @@index([date, status])
+  @@index([createdById])
+  @@index([updatedById])
+}
+
+model BookingStatusHistory {
+  id             String        @id @default(cuid())
+  bookingId      String
+  previousStatus BookingStatus?
+  newStatus      BookingStatus
+  changedById    String
+  note           String?       @db.Text
+  booking        Booking       @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  changedBy      User          @relation("BookingHistoryActor", fields: [changedById], references: [id], onDelete: Restrict)
+  createdAt      DateTime      @default(now())
+
+  @@index([bookingId, createdAt])
+  @@index([changedById])
+}
+
+model AvailabilityBlock {
+  id          String   @id @default(cuid())
+  date        DateTime @db.Date
+  startTime   String   @db.VarChar(5)
+  endTime     String   @db.VarChar(5)
+  internalNote String? @db.Text
+  createdById String
+  updatedById String?
+  createdBy   User     @relation("AvailabilityBlockCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  updatedBy   User?    @relation("AvailabilityBlockUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([date, startTime, endTime])
+  @@index([date])
+  @@index([createdById])
+  @@index([updatedById])
+}
+
+model SchedulingSettings {
+  id                String   @id @default("main")
+  timezone          String   @default("Asia/Kathmandu")
+  defaultDuration   Int      @default(60)
+  minimumDuration   Int      @default(30)
+  maximumDuration   Int      @default(480)
+  durationIncrement Int      @default(30)
+  bufferMinutes     Int      @default(0)
+  updatedAt         DateTime @updatedAt
 }
 
 model WebsiteSettings {
