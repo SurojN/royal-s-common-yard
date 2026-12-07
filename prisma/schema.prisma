@@ -132,7 +132,7 @@ model WebsiteSettings {
   logo               String?
   favicon            String?
   tagline            String   @default("")
-  heroTitle          String   @default("A little more room for what matters")
+  heroTitle          String   @default("Make time for something extraordinary.")
   heroDescription    String   @default("") @db.Text
   heroImage          String?
   aboutContent       String   @default("") @db.Text
@@ -145,5 +145,12 @@ model WebsiteSettings {
   facebookUrl        String?
   otherSocialLinks   Json     @default("[]")
   timezone           String   @default("Asia/Kathmandu")
+  primaryColor       String   @default("#351923")
+  secondaryColor     String   @default("#B87355")
+  accentColor        String   @default("#D9B9B1")
+  backgroundColor    String   @default("#F5F0EB")
+  textColor          String   @default("#211B1C")
+  headingFont        String   @default("playfair")
+  bodyFont           String   @default("inter")
   updatedAt          DateTime @updatedAt
 }

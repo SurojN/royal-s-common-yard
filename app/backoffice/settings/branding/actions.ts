@@ -13,6 +13,8 @@ const imageUrl = z.union([
   z.string().regex(/^\/(?!\/).*/),
   z.literal(""),
 ]);
+const color = z.string().regex(/^#[0-9A-Fa-f]{6}$/);
+const font = z.enum(["playfair", "georgia", "inter", "arial", "system"]);
 
 const brandingSchema = z.object({
   businessName: z.string().trim().min(1).max(100),
@@ -24,6 +26,17 @@ const brandingSchema = z.object({
   footerBusinessName: z.string().trim().min(1).max(100),
   browserPageTitle: z.string().trim().min(1).max(100),
   seoSiteName: z.string().trim().min(1).max(100),
+  primaryColor: color,
+  secondaryColor: color,
+  accentColor: color,
+  backgroundColor: color,
+  textColor: color,
+  headingFont: font,
+  bodyFont: font,
+  contactPhone: z.string().trim().max(40),
+  whatsappNumber: z.string().trim().max(40),
+  instagramUrl: z.union([z.url(), z.literal("")]),
+  facebookUrl: z.union([z.url(), z.literal("")]),
 });
 
 export type BrandingActionState = {
@@ -77,6 +90,10 @@ export async function saveBrandingAction(
       ...values,
       logo: values.logo || null,
       favicon: values.favicon || null,
+      contactPhone: values.contactPhone || null,
+      whatsappNumber: values.whatsappNumber || null,
+      instagramUrl: values.instagramUrl || null,
+      facebookUrl: values.facebookUrl || null,
       footerBusinessName: resolvedLabel(
         previous?.footerBusinessName,
         DEFAULT_BRANDING.footerBusinessName,
@@ -97,6 +114,10 @@ export async function saveBrandingAction(
       ...values,
       logo: values.logo || null,
       favicon: values.favicon || null,
+      contactPhone: values.contactPhone || null,
+      whatsappNumber: values.whatsappNumber || null,
+      instagramUrl: values.instagramUrl || null,
+      facebookUrl: values.facebookUrl || null,
       footerBusinessName: resolvedLabel(
         previous?.footerBusinessName,
         DEFAULT_BRANDING.footerBusinessName,

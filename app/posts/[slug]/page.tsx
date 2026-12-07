@@ -9,6 +9,7 @@ import { prisma } from "@/lib/db";
 import { getBrandingSettings } from "@/lib/branding";
 import { getCurrentYear } from "@/lib/date";
 import { SiteHeader } from "@/components/site-header";
+import { SiteFooter } from "@/components/site-footer";
 
 type PostPageProps = { readonly params: Promise<{ slug: string }> };
 
@@ -63,15 +64,15 @@ export default async function PostPage({ params }: PostPageProps) {
         )}
         <PostBody content={post.content} />
       </article>
-      <footer className="site-footer">
-        <Link className="footer-wordmark" href="/">
-          {brand.footerBusinessName}
-        </Link>
-        <p>{brand.tagline}</p>
-        <span className="copyright">
-          © {currentYear} {brand.footerBusinessName}
-        </span>
-      </footer>
+      <SiteFooter
+        businessName={brand.footerBusinessName}
+        tagline={brand.tagline}
+        year={currentYear}
+        contactPhone={brand.contactPhone}
+        whatsappNumber={brand.whatsappNumber}
+        instagramUrl={brand.instagramUrl}
+        facebookUrl={brand.facebookUrl}
+      />
     </main>
   );
 }

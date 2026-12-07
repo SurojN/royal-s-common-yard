@@ -7,6 +7,7 @@ import { getBrandingSettings } from "@/lib/branding";
 import { getCurrentYear } from "@/lib/date";
 import { SiteHeader } from "@/components/site-header";
 import { publicPostWhere } from "@/lib/posts";
+import { SiteFooter } from "@/components/site-footer";
 
 export const metadata = { title: "Journal" };
 
@@ -79,38 +80,15 @@ async function PostsContent() {
           </p>
         )}
       </section>
-      <PublicFooter
-        name={brand.footerBusinessName}
+      <SiteFooter
+        businessName={brand.footerBusinessName}
         tagline={brand.tagline}
         year={currentYear}
+        contactPhone={brand.contactPhone}
+        whatsappNumber={brand.whatsappNumber}
+        instagramUrl={brand.instagramUrl}
+        facebookUrl={brand.facebookUrl}
       />
     </main>
-  );
-}
-
-function PublicFooter({
-  name,
-  tagline,
-  year,
-}: {
-  readonly name: string;
-  readonly tagline: string;
-  readonly year: number;
-}) {
-  return (
-    <footer className="site-footer">
-      <Link className="footer-wordmark" href="/">
-        {name}
-      </Link>
-      <p>{tagline}</p>
-      <nav>
-        <Link href="/">Home</Link>
-        <Link href="/availability">Availability</Link>
-        <Link href="/contact">Contact</Link>
-      </nav>
-      <span className="copyright">
-        © {year} {name}
-      </span>
-    </footer>
   );
 }

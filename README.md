@@ -9,7 +9,7 @@ A Next.js App Router application for a public venue website, a protected backoff
 - `prisma/`: PostgreSQL schema, initial migration, and idempotent seed script.
 - `types/`: Auth.js session role declarations.
 
-PostgreSQL is the source of truth for users, posts, slots, status history, and website settings. Branding is one settings row with independently configurable business, footer, browser-title, and SEO names. Default-matching labels follow a business rename; deliberate overrides are preserved. Server Actions validate input and authorization, persist changes, then invalidate tagged settings and public routes.
+PostgreSQL is the source of truth for users, posts, slots, status history, and website settings. Branding is one settings row with independently configurable business, footer, browser-title, and SEO names, public contact links, brand colors, and heading/body fonts. Theme colors are exposed through shared CSS variables across public and backoffice pages. Default-matching labels follow a business rename; deliberate overrides are preserved. Server Actions validate input and authorization, persist changes, then invalidate tagged settings and public routes.
 
 ## Vercel Deployment
 
@@ -71,7 +71,7 @@ The public availability view exposes only date, time, and status. It has no cust
 
 ## Branding
 
-Sign in as an Admin and open `/backoffice/settings/branding`. The public header, footer, page-title template, Open Graph site name, and favicon metadata read from the database-backed settings. Saving branding expires the tagged cache and revalidates the public and backoffice layouts. Set new logo/favicon values to same-origin paths or absolute HTTPS URLs.
+Sign in as an Admin and open `/backoffice/settings/branding`. The public header, footer, page-title template, Open Graph site name, favicon metadata, theme colors/fonts, hero copy, and configured contact/social links read from the database-backed settings. The initial theme uses Midnight Burgundy, Burnt Copper, Dusty Blush, Soft Porcelain, Deep Ink, Playfair Display, and Inter. Saving branding expires the tagged cache and revalidates the public and backoffice layouts. Set new logo/favicon values to same-origin paths or absolute HTTPS URLs.
 
 ## Development Checks
 

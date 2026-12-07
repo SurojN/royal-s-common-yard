@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getBrandingSettings } from "@/lib/branding";
 import { getCurrentYear } from "@/lib/date";
 import { SiteHeader } from "@/components/site-header";
+import { SiteFooter } from "@/components/site-footer";
 
 export default async function HomePage() {
   const [brand, currentYear] = await Promise.all([
@@ -28,7 +29,7 @@ export default async function HomePage() {
           <h1>{brand.heroTitle}</h1>
           <p className="hero-copy">{brand.heroDescription}</p>
           <div className="hero-actions">
-            <Link className="button button-light" href="/availability">
+            <Link className="button button-copper" href="/availability">
               See available dates <span aria-hidden="true">↗</span>
             </Link>
             <Link className="text-link" href="/contact">
@@ -78,20 +79,15 @@ export default async function HomePage() {
         </Link>
       </section>
 
-      <footer className="site-footer">
-        <Link className="footer-wordmark" href="/">
-          {brand.footerBusinessName}
-        </Link>
-        <p>{brand.tagline}</p>
-        <nav aria-label="Footer navigation">
-          <Link href="/posts">Journal</Link>
-          <Link href="/availability">Availability</Link>
-          <Link href="/contact">Contact</Link>
-        </nav>
-        <span className="copyright">
-          © {currentYear} {brand.footerBusinessName}
-        </span>
-      </footer>
+      <SiteFooter
+        businessName={brand.footerBusinessName}
+        tagline={brand.tagline}
+        year={currentYear}
+        contactPhone={brand.contactPhone}
+        whatsappNumber={brand.whatsappNumber}
+        instagramUrl={brand.instagramUrl}
+        facebookUrl={brand.facebookUrl}
+      />
     </main>
   );
 }
